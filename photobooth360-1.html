@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0a">
+<title>Booth360</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #ff2d2d;
+    --orange: #ff6a00;
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* ── PANTALLAS ── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ── HOME ── */
+  #screen-home {
+    background: radial-gradient(ellipse at 30% 20%, #1a0a00 0%, var(--bg) 60%);
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 0;
+  }
+
+  .logo-ring {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin-bottom: 20px;
+  }
+  .logo-ring svg { width: 100%; height: 100%; animation: spin 8s linear infinite; }
+  .logo-inner {
+    position: absolute;
+    inset: 18px;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: white;
+    letter-spacing: 1px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .home-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #fff 0%, #ff6a00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .home-sub {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .btn-main {
+    width: 100%;
+    max-width: 320px;
+    padding: 18px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(255,45,45,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-bottom: 14px;
+  }
+  .btn-main:active { transform: scale(0.97); box-shadow: 0 4px 16px rgba(255,45,45,0.2); }
+
+  .btn-ghost {
+    width: 100%;
+    max-width: 320px;
+    padding: 16px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:active { border-color: var(--orange); color: var(--orange); }
+
+  /* ── CONFIG ── */
+  #screen-config {
+    background: var(--bg);
+    padding: 0;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-back {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .topbar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    flex: 1;
+  }
+  .topbar-action {
+    padding: 8px 20px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .config-scroll { padding: 20px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+
+  .config-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .config-card-title {
+    padding: 14px 16px 10px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .config-row {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+  }
+  .config-row:first-of-type { border-top: none; }
+  .config-label { font-size: 15px; color: var(--text); }
+  .config-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Segmented control */
+  .seg-ctrl {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    font-weight: 500;
+  }
+
+  /* Toggle */
+  .toggle {
+    position: relative;
+    width: 48px; height: 27px;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 27px;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 21px; height: 21px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle input:checked + .toggle-slider { background: linear-gradient(135deg, var(--red), var(--orange)); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(21px); }
+
+  /* Upload button */
+  .upload-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px dashed var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .upload-btn:active { border-color: var(--orange); color: var(--orange); }
+  .upload-btn .icon { font-size: 16px; }
+
+  .media-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 14px;
+  }
+  .media-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--surface2);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text);
+    max-width: 150px;
+  }
+  .media-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-chip .del { color: var(--muted); cursor: pointer; font-size: 14px; flex-shrink: 0; }
+  .media-chip.active-item { border: 1px solid var(--orange); color: var(--orange); }
+
+  /* ── CÁMARA ── */
+  #screen-camera {
+    background: #000;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #video-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #frame-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .cam-ui {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+  }
+
+  .cam-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+  }
+
+  .cam-info-pill {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .rec-dot.pulse { animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .cam-bottom {
+    margin-top: auto;
+    padding: 24px 20px 40px;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .mode-pills {
+    display: flex;
+    gap: 8px;
+  }
+  .mode-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.4);
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-pill.active {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    border-color: transparent;
+    color: white;
+  }
+
+  .cam-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .cam-side-btn {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.4);
+    color: white;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  .rec-btn-wrap {
+    position: relative;
+    width: 80px; height: 80px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rec-btn-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.3);
+  }
+  .rec-btn-ring.progress {
+    border-color: var(--red);
+    border-right-color: transparent;
+    animation: spin 1s linear infinite;
+  }
+  .rec-btn {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 24px rgba(255,45,45,0.5);
+    transition: transform 0.15s;
+  }
+  .rec-btn:active { transform: scale(0.94); }
+  .rec-btn.recording { background: linear-gradient(135deg, #cc0000, #aa0000); }
+
+  /* Countdown overlay */
+  #countdown-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #countdown-overlay.show { display: flex; }
+  .countdown-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 140px;
+    color: white;
+    line-height: 1;
+    text-shadow: 0 0 60px rgba(255,106,0,0.8);
+    animation: countPop 0.4s ease;
+  }
+  @keyframes countPop { from{transform:scale(1.4);opacity:0} to{transform:scale(1);opacity:1} }
+  .countdown-label {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Motion indicator */
+  #motion-indicator {
+    position: absolute;
+    bottom: 170px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    border: 1px solid var(--orange);
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--orange);
+    z-index: 6;
+    display: none;
+    white-space: nowrap;
+  }
+  #motion-indicator.show { display: block; }
+
+  /* ── PROCESANDO ── */
+  #screen-processing {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 40px;
+  }
+
+  .proc-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    border-top-color: var(--orange);
+    border-right-color: var(--red);
+    animation: spin 1s linear infinite;
+  }
+  .proc-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+  .proc-sub { color: var(--muted); font-size: 14px; text-align: center; }
+  .proc-bar-wrap {
+    width: 100%;
+    max-width: 280px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .proc-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--orange));
+    border-radius: 2px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* ── RESULTADO ── */
+  #screen-result {
+    background: var(--bg);
+    padding: 0;
+  }
+
+  #result-video {
+    width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    background: #000;
+    display: block;
+  }
+
+  .result-actions {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .result-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-action {
+    flex: 1;
+    padding: 15px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .btn-action:active { border-color: var(--orange); }
+  .btn-action .icon { font-size: 22px; }
+
+  .btn-save {
+    width: 100%;
+    padding: 18px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,45,45,0.3);
+  }
+
+  .btn-nueva {
+    width: 100%;
+    padding: 15px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  canvas { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="logo-ring">
+    <svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="46" stroke="url(#g1)" stroke-width="3" stroke-dasharray="12 8"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ff2d2d"/>
+          <stop offset="100%" stop-color="#ff6a00"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="logo-inner">360</div>
+  </div>
+  <div class="home-title">BOOTH360</div>
+  <div class="home-sub">Photobooth Personal</div>
+  <button class="btn-main" onclick="irAConfig()">▶ &nbsp;NUEVA TOMA</button>
+  <button class="btn-ghost" onclick="irAConfig()">⚙ &nbsp;Configuración</button>
+</div>
+
+<!-- ═══════════════ CONFIG ═══════════════ -->
+<div id="screen-config" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goTo('home')">←</button>
+    <span class="topbar-title">CONFIGURACIÓN</span>
+    <button class="topbar-action" onclick="startSession()">GRABAR</button>
+  </div>
+  <div class="config-scroll">
+
+    <!-- INICIO -->
+    <div class="config-card">
+      <div class="config-card-title">🎬 Inicio de grabación</div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Modo de inicio</div>
+          <div class="config-hint">Cómo arranca la grabación</div>
+        </div>
+        <div class="seg-ctrl">
+          <button class="seg-btn active" onclick="setMode('timer',this)">⏱ Timer</button>
+          <button class="seg-btn" onclick="setMode('motion',this)">📡 Movimiento</button>
+        </div>
+      </div>
+      <div class="config-row" id="row-timer">
+        <div>
+          <div class="config-label">Espera antes de grabar</div>
+          <div class="config-hint">Segundos de cuenta regresiva</div>
+        </div>
+        <div class="seg-ctrl">
+          <button class="seg-btn" onclick="setTimer(3,this)">3s</button>
+          <button class="seg-btn active" onclick="setTimer(5,this)">5s</button>
+          <button class="seg-btn" onclick="setTimer(7,this)">7s</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DURACIÓN -->
+    <div class="config-card">
+      <div class="config-card-title">⏳ Duración de grabación</div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Segundos a grabar</div>
+          <div class="config-hint">El video final será más largo con efectos</div>
+        </div>
+        <div class="seg-ctrl">
+          <button class="seg-btn" onclick="setDuration(5,this)">5s</button>
+          <button class="seg-btn active" onclick="setDuration(6,this)">6s</button>
+          <button class="seg-btn" onclick="setDuration(7,this)">7s</button>
+          <button class="seg-btn" onclick="setDuration(8,this)">8s</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EFECTOS -->
+    <div class="config-card">
+      <div class="config-card-title">✨ Velocidad del video</div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Velocidad de reproducción</div>
+          <div class="config-hint">Se aplica al video grabado</div>
+        </div>
+      </div>
+      <div class="config-row" style="padding-top:0;padding-bottom:16px;">
+        <div class="seg-ctrl" style="width:100%;justify-content:space-between;">
+          <button class="seg-btn" onclick="setSpeed('slow',this)" style="flex:1">🐢 Lento<br><small>0.5x</small></button>
+          <button class="seg-btn active" onclick="setSpeed('normal',this)" style="flex:1">▶ Normal<br><small>1x</small></button>
+          <button class="seg-btn" onclick="setSpeed('fast',this)" style="flex:1">⚡ Rápido<br><small>2x</small></button>
+        </div>
+      </div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">🔁 Bumerán</div>
+          <div class="config-hint">El video va y regresa (se combina con la velocidad)</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="boomerang-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- MARCO -->
+    <div class="config-card">
+      <div class="config-card-title">🖼 Marco / Overlay</div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Marco activo</div>
+          <div class="config-hint">PNG con transparencia</div>
+        </div>
+        <label class="upload-btn">
+          <span class="icon">📂</span> Subir marco
+          <input type="file" accept="image/png,image/webp" style="display:none" onchange="loadFrame(this)">
+        </label>
+      </div>
+      <div class="media-preview" id="frames-preview"></div>
+    </div>
+
+    <!-- MÚSICA -->
+    <div class="config-card">
+      <div class="config-card-title">🎵 Música</div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Canción de fondo</div>
+          <div class="config-hint">MP3 desde tu galería</div>
+        </div>
+        <label class="upload-btn">
+          <span class="icon">🎵</span> Subir audio
+          <input type="file" accept="audio/*" style="display:none" onchange="loadMusic(this)">
+        </label>
+      </div>
+      <div class="media-preview" id="music-preview"></div>
+      <div class="config-row">
+        <div>
+          <div class="config-label">Música en video final</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="music-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ PERMISOS ═══════════════ -->
+<div id="screen-permisos" class="screen" style="background:radial-gradient(ellipse at 50% 30%, #1a0800 0%, #080808 70%);align-items:center;justify-content:center;padding:40px 28px;gap:0;text-align:center;">
+  <div style="font-size:72px;margin-bottom:24px;">📷</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:3px;margin-bottom:10px;background:linear-gradient(135deg,#fff,#ff6a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">PERMISOS</div>
+  <div style="color:#888;font-size:14px;line-height:1.6;margin-bottom:32px;max-width:280px;">
+    La app necesita acceso a tu <strong style="color:#f0f0f0;">cámara</strong> y <strong style="color:#f0f0f0;">micrófono</strong> para grabar.<br><br>
+    Al tocar el botón, Chrome te preguntará. Elige <strong style="color:#ff6a00;">"Permitir"</strong>.
+  </div>
+  <button class="btn-main" id="btn-pedir-permiso" onclick="pedirPermisos()" style="max-width:280px;">
+    📷 &nbsp;PERMITIR CÁMARA
+  </button>
+  <div id="perm-error" style="display:none;margin-top:20px;padding:14px 20px;background:#1a0a00;border:1px solid #ff2d2d;border-radius:12px;color:#ff6a00;font-size:13px;line-height:1.5;max-width:280px;">
+    ⚠️ Permiso denegado.<br>Ve a <strong>Configuración de Chrome → Permisos del sitio → Cámara</strong> y actívala manualmente.
+  </div>
+  <button class="btn-ghost" onclick="goTo('home')" style="max-width:280px;margin-top:16px;">← Volver</button>
+</div>
+
+
+<div id="screen-camera" class="screen">
+  <video id="video-preview" autoplay playsinline muted></video>
+  <img id="frame-overlay" style="display:none">
+
+  <div id="motion-indicator" class="show">📡 Esperando movimiento...</div>
+
+  <div id="countdown-overlay">
+    <div class="countdown-num" id="countdown-num">3</div>
+    <div class="countdown-label">Prepárate</div>
+  </div>
+
+  <div class="cam-ui">
+    <div class="cam-top">
+      <button class="cam-side-btn" onclick="goTo('config')" style="font-size:16px;">✕</button>
+      <div class="cam-info-pill">
+        <span class="rec-dot" id="rec-dot"></span>
+        <span id="cam-status">Listo</span>
+      </div>
+      <div class="cam-info-pill" id="duration-badge">6s</div>
+    </div>
+
+    <div class="cam-bottom">
+      <div class="mode-pills">
+        <div class="mode-pill" id="pill-speed">Normal 1x</div>
+        <div class="mode-pill" id="pill-boomerang" style="display:none">🔁 Bumerán</div>
+        <div class="mode-pill active" id="pill-trigger">⏱ Timer 5s</div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="cam-side-btn" onclick="flipCamera()">🔄</button>
+        <div class="rec-btn-wrap">
+          <div class="rec-btn-ring" id="rec-ring"></div>
+          <button class="rec-btn" id="rec-btn" onclick="handleRecBtn()">⏺</button>
+        </div>
+        <button class="cam-side-btn" onclick="goTo('config')">⚙</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PROCESANDO ═══════════════ -->
+<div id="screen-processing" class="screen">
+  <div class="proc-ring"></div>
+  <div class="proc-title">PROCESANDO</div>
+  <div class="proc-sub" id="proc-step">Aplicando efectos de velocidad...</div>
+  <div class="proc-bar-wrap"><div class="proc-bar" id="proc-bar"></div></div>
+</div>
+
+<!-- ═══════════════ RESULTADO ═══════════════ -->
+<div id="screen-result" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goTo('home')">←</button>
+    <span class="topbar-title">VIDEO LISTO</span>
+  </div>
+  <video id="result-video" controls loop playsinline></video>
+  <div class="result-actions">
+    <div class="result-row">
+      <button class="btn-action" onclick="shareVideo()">
+        <span class="icon">📤</span>
+        <span>Compartir</span>
+      </button>
+      <button class="btn-action" onclick="whatsappShare()">
+        <span class="icon">💬</span>
+        <span>WhatsApp</span>
+      </button>
+    </div>
+    <button class="btn-save" onclick="downloadVideo()">⬇ &nbsp;GUARDAR EN GALERÍA</button>
+    <button class="btn-nueva" onclick="goTo('config')">+ Nueva toma con misma config</button>
+  </div>
+</div>
+
+<canvas id="canvas-work"></canvas>
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════
+const state = {
+  startMode: 'timer',   // 'timer' | 'motion'
+  timerSec: 5,
+  duration: 6,
+  speed: 'normal',      // 'slow'|'normal'|'fast'
+  boomerang: false,     // toggle independiente
+  frameUrl: null,
+  frameFile: null,
+  musicUrl: null,
+  musicFile: null,
+  frames: [],
+  musics: [],
+  activeFrameIdx: -1,
+  activeMusicIdx: -1,
+  stream: null,
+  facingMode: 'environment',
+  mediaRecorder: null,
+  chunks: [],
+  rawBlob: null,
+  finalBlob: null,
+  motionActive: false,
+  motionInterval: null,
+  lastAccel: null,
+  cameraPermission: false,
+};
+
+// ══════════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'camera') initCamera();
+  if (id !== 'camera') stopCamera();
+}
+
+// Desde Home → verificar permisos primero
+async function irAConfig() {
+  const perm = await verificarPermisoCamara();
+  if (perm) {
+    state.cameraPermission = true;
+    goTo('config');
+  } else {
+    goTo('permisos');
+  }
+}
+
+async function verificarPermisoCamara() {
+  try {
+    if (navigator.permissions) {
+      const p = await navigator.permissions.query({ name: 'camera' });
+      if (p.state === 'granted') return true;
+      if (p.state === 'denied') return false;
+    }
+    // 'prompt' o sin soporte → intentar acceder
+    const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    s.getTracks().forEach(t => t.stop());
+    return true;
+  } catch(e) { return false; }
+}
+
+async function pedirPermisos() {
+  document.getElementById('perm-error').style.display = 'none';
+  document.getElementById('btn-pedir-permiso').textContent = '⏳  Solicitando...';
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    s.getTracks().forEach(t => t.stop());
+    state.cameraPermission = true;
+    goTo('config');
+  } catch(e) {
+    document.getElementById('perm-error').style.display = 'block';
+    document.getElementById('btn-pedir-permiso').textContent = '📷  INTENTAR DE NUEVO';
+  }
+}
+
+// ══════════════════════════════════════════
+//  CONFIG SETTERS
+// ══════════════════════════════════════════
+function setMode(mode, btn) {
+  state.startMode = mode;
+  btn.closest('.seg-ctrl').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('row-timer').style.display = mode === 'timer' ? 'flex' : 'none';
+}
+function setTimer(s, btn) {
+  state.timerSec = s;
+  btn.closest('.seg-ctrl').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setDuration(s, btn) {
+  state.duration = s;
+  btn.closest('.seg-ctrl').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setSpeed(sp, btn) {
+  state.speed = sp;
+  btn.closest('.seg-ctrl').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadFrame(input) {
+  const file = input.files[0]; if (!file) return;
+  const url = URL.createObjectURL(file);
+  state.frames.push({ name: file.name, url });
+  state.activeFrameIdx = state.frames.length - 1;
+  state.frameUrl = url;
+  renderFrames();
+  toast('Marco cargado ✓');
+}
+function loadMusic(input) {
+  const file = input.files[0]; if (!file) return;
+  const url = URL.createObjectURL(file);
+  state.musics.push({ name: file.name, url });
+  state.activeMusicIdx = state.musics.length - 1;
+  state.musicUrl = url;
+  renderMusics();
+  toast('Música cargada ✓');
+}
+
+function renderFrames() {
+  const el = document.getElementById('frames-preview');
+  el.innerHTML = state.frames.map((f,i) => `
+    <div class="media-chip ${i===state.activeFrameIdx?'active-item':''}" onclick="selectFrame(${i})">
+      <span>🖼</span><span>${f.name.substring(0,16)}</span>
+      <span class="del" onclick="event.stopPropagation();removeFrame(${i})">✕</span>
+    </div>`).join('');
+}
+function renderMusics() {
+  const el = document.getElementById('music-preview');
+  el.innerHTML = state.musics.map((m,i) => `
+    <div class="media-chip ${i===state.activeMusicIdx?'active-item':''}" onclick="selectMusic(${i})">
+      <span>🎵</span><span>${m.name.substring(0,16)}</span>
+      <span class="del" onclick="event.stopPropagation();removeMusic(${i})">✕</span>
+    </div>`).join('');
+}
+function selectFrame(i) { state.activeFrameIdx=i; state.frameUrl=state.frames[i].url; renderFrames(); }
+function removeFrame(i) {
+  state.frames.splice(i,1);
+  if(state.activeFrameIdx>=state.frames.length) state.activeFrameIdx=state.frames.length-1;
+  state.frameUrl = state.activeFrameIdx>=0 ? state.frames[state.activeFrameIdx].url : null;
+  renderFrames();
+}
+function selectMusic(i) { state.activeMusicIdx=i; state.musicUrl=state.musics[i].url; renderMusics(); }
+function removeMusic(i) {
+  state.musics.splice(i,1);
+  if(state.activeMusicIdx>=state.musics.length) state.activeMusicIdx=state.musics.length-1;
+  state.musicUrl = state.activeMusicIdx>=0 ? state.musics[state.activeMusicIdx].url : null;
+  renderMusics();
+}
+
+// ══════════════════════════════════════════
+//  INICIAR SESIÓN
+// ══════════════════════════════════════════
+function startSession() {
+  state.boomerang = document.getElementById('boomerang-toggle').checked;
+  const speedLabels = { slow:'🐢 Lento 0.5x', normal:'▶ Normal 1x', fast:'⚡ Rápido 2x' };
+  document.getElementById('pill-speed').textContent = speedLabels[state.speed];
+  document.getElementById('pill-boomerang').style.display = state.boomerang ? 'block' : 'none';
+  document.getElementById('pill-trigger').textContent = state.startMode==='timer'
+    ? `⏱ Timer ${state.timerSec}s` : '📡 Movimiento';
+  document.getElementById('duration-badge').textContent = state.duration + 's';
+  goTo('camera');
+}
+
+// ══════════════════════════════════════════
+//  CÁMARA
+// ══════════════════════════════════════════
+async function initCamera() {
+  try {
+    if (state.stream) { state.stream.getTracks().forEach(t=>t.stop()); }
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facingMode, width:{ideal:1920}, height:{ideal:1080} },
+      audio: true
+    });
+    document.getElementById('video-preview').srcObject = state.stream;
+    // Marco overlay
+    const overlay = document.getElementById('frame-overlay');
+    if (state.frameUrl) { overlay.src = state.frameUrl; overlay.style.display = 'block'; }
+    else { overlay.style.display = 'none'; }
+    // Motion mode
+    if (state.startMode === 'motion') {
+      document.getElementById('motion-indicator').classList.add('show');
+      startMotionDetection();
+    } else {
+      document.getElementById('motion-indicator').classList.remove('show');
+    }
+  } catch(e) {
+    toast('❌ No se pudo acceder a la cámara');
+    console.error(e);
+  }
+}
+
+function stopCamera() {
+  if (state.stream) { state.stream.getTracks().forEach(t=>t.stop()); state.stream=null; }
+  stopMotionDetection();
+}
+
+async function flipCamera() {
+  state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+  await initCamera();
+}
+
+// ══════════════════════════════════════════
+//  BOTÓN REC
+// ══════════════════════════════════════════
+function handleRecBtn() {
+  if (state.mediaRecorder && state.mediaRecorder.state === 'recording') return;
+  if (state.startMode === 'timer') {
+    startCountdown(state.timerSec, () => startRecording());
+  } else {
+    startRecording();
+  }
+}
+
+// ══════════════════════════════════════════
+//  COUNTDOWN
+// ══════════════════════════════════════════
+function startCountdown(sec, cb) {
+  const overlay = document.getElementById('countdown-overlay');
+  const num = document.getElementById('countdown-num');
+  overlay.classList.add('show');
+  let n = sec;
+  num.textContent = n;
+  num.style.animation = 'none'; void num.offsetWidth; num.style.animation = 'countPop 0.4s ease';
+  const iv = setInterval(() => {
+    n--;
+    if (n <= 0) {
+      clearInterval(iv);
+      overlay.classList.remove('show');
+      cb();
+    } else {
+      num.textContent = n;
+      num.style.animation = 'none'; void num.offsetWidth; num.style.animation = 'countPop 0.4s ease';
+    }
+  }, 1000);
+}
+
+// ══════════════════════════════════════════
+//  GRABACIÓN
+// ══════════════════════════════════════════
+function startRecording() {
+  if (!state.stream) return;
+  state.chunks = [];
+  stopMotionDetection();
+  document.getElementById('motion-indicator').classList.remove('show');
+
+  // Determine playback rate for capture
+  // For slow: record at normal, playback slow
+  // For fast: record at normal, playback fast
+  const mimeType = getSupportedMime();
+  state.mediaRecorder = new MediaRecorder(state.stream, mimeType ? {mimeType} : {});
+  state.mediaRecorder.ondataavailable = e => { if(e.data.size>0) state.chunks.push(e.data); };
+  state.mediaRecorder.onstop = () => processVideo();
+  state.mediaRecorder.start(100);
+
+  // UI
+  document.getElementById('rec-btn').classList.add('recording');
+  document.getElementById('rec-btn').textContent = '⏹';
+  document.getElementById('rec-dot').classList.add('pulse');
+  document.getElementById('rec-ring').classList.add('progress');
+
+  // Duration timer
+  let elapsed = 0;
+  const totalMs = state.duration * 1000;
+  const iv = setInterval(() => {
+    elapsed += 200;
+    document.getElementById('cam-status').textContent = `REC ${((totalMs-elapsed)/1000).toFixed(1)}s`;
+    if (elapsed >= totalMs) {
+      clearInterval(iv);
+      stopRecording();
+    }
+  }, 200);
+}
+
+function stopRecording() {
+  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+    state.mediaRecorder.stop();
+  }
+  document.getElementById('rec-btn').classList.remove('recording');
+  document.getElementById('rec-btn').textContent = '⏺';
+  document.getElementById('rec-dot').classList.remove('pulse');
+  document.getElementById('rec-ring').classList.remove('progress');
+  document.getElementById('cam-status').textContent = 'Procesando...';
+}
+
+function getSupportedMime() {
+  const types = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+  return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+
+// ══════════════════════════════════════════
+//  DETECCIÓN DE MOVIMIENTO
+// ══════════════════════════════════════════
+function startMotionDetection() {
+  state.lastAccel = null;
+  if (typeof DeviceMotionEvent !== 'undefined') {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(r => {
+        if (r === 'granted') window.addEventListener('devicemotion', motionHandler);
+        else toast('Permiso de movimiento denegado');
+      }).catch(()=>toast('Error solicitando permiso'));
+    } else {
+      window.addEventListener('devicemotion', motionHandler);
+    }
+  } else {
+    toast('⚠ Giroscopio no disponible, usa timer');
+  }
+}
+
+function motionHandler(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a) return;
+  if (state.lastAccel) {
+    const delta = Math.abs(a.x - state.lastAccel.x) + Math.abs(a.y - state.lastAccel.y) + Math.abs(a.z - state.lastAccel.z);
+    if (delta > 18) {
+      window.removeEventListener('devicemotion', motionHandler);
+      document.getElementById('motion-indicator').classList.remove('show');
+      toast('¡Movimiento detectado! Grabando...');
+      startRecording();
+    }
+  }
+  state.lastAccel = { x: a.x, y: a.y, z: a.z };
+}
+
+function stopMotionDetection() {
+  window.removeEventListener('devicemotion', motionHandler);
+}
+
+// ══════════════════════════════════════════
+//  PROCESAMIENTO DE VIDEO
+// ══════════════════════════════════════════
+async function processVideo() {
+  goTo('processing');
+  state.rawBlob = new Blob(state.chunks, { type: state.chunks[0]?.type || 'video/webm' });
+  
+  // Usar canvas para procesar frame a frame
+  await processWithCanvas();
+}
+
+async function processWithCanvas() {
+  const steps = [
+    'Cargando video grabado...',
+    'Aplicando efecto de velocidad...',
+    state.speed === 'boomerang' ? 'Generando bumerán...' : 'Ajustando velocidad...',
+    'Aplicando marco y música...',
+    'Exportando video final...'
+  ];
+  
+  let prog = 0;
+  const setProgress = (p, step) => {
+    document.getElementById('proc-bar').style.width = p + '%';
+    if (step) document.getElementById('proc-step').textContent = step;
+    prog = p;
+  };
+
+  setProgress(5, steps[0]);
+
+  // Crear video element para leer el blob
+  const srcUrl = URL.createObjectURL(state.rawBlob);
+  const srcVideo = document.createElement('video');
+  srcVideo.src = srcUrl;
+  srcVideo.muted = true;
+  srcVideo.playsInline = true;
+
+  await new Promise((res, rej) => {
+    srcVideo.onloadedmetadata = res;
+    srcVideo.onerror = rej;
+    setTimeout(res, 3000); // fallback
+  });
+
+  setProgress(15, steps[1]);
+
+  // Canvas
+  const canvas = document.getElementById('canvas-work');
+  const W = srcVideo.videoWidth || 720;
+  const H = srcVideo.videoHeight || 1280;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Extraer frames
+  const fps = 30;
+  const dur = srcVideo.duration || state.duration;
+  const totalFrames = Math.floor(dur * fps);
+  const frames = [];
+
+  setProgress(20, 'Extrayendo frames...');
+
+  for (let i = 0; i < totalFrames; i++) {
+    srcVideo.currentTime = i / fps;
+    await new Promise(r => { srcVideo.onseeked = r; setTimeout(r, 80); });
+    ctx.drawImage(srcVideo, 0, 0, W, H);
+    frames.push(ctx.getImageData(0, 0, W, H));
+    if (i % 10 === 0) setProgress(20 + Math.floor((i/totalFrames)*30), 'Extrayendo frames...');
+  }
+
+  setProgress(50, steps[2]);
+
+  // Aplicar efecto
+  let outputFrames = applyEffect(frames);
+
+  setProgress(65, steps[3]);
+
+  // Cargar marco si existe
+  let frameImg = null;
+  if (state.frameUrl) {
+    frameImg = new Image();
+    frameImg.src = state.frameUrl;
+    await new Promise(r => { frameImg.onload = r; frameImg.onerror = r; setTimeout(r,2000); });
+  }
+
+  setProgress(70, 'Renderizando frames finales...');
+
+  // Render final con marco
+  const outputFps = 30;
+  // Intentar usar MediaRecorder con canvas
+  let stream2;
+  try { stream2 = canvas.captureStream(outputFps); } catch(e) { stream2 = null; }
+
+  if (!stream2) {
+    // Fallback: entregar el video crudo con playbackRate
+    setProgress(100, '¡Listo!');
+    state.finalBlob = state.rawBlob;
+    showResult();
+    return;
+  }
+
+  // Agregar audio si hay música
+  let audioCtx, dest, musicSource;
+  if (state.musicUrl && document.getElementById('music-toggle').checked) {
+    try {
+      audioCtx = new AudioContext();
+      dest = audioCtx.createMediaStreamDestination();
+      const resp = await fetch(state.musicUrl);
+      const arrBuf = await resp.arrayBuffer();
+      const audioBuf = await audioCtx.decodeAudioData(arrBuf);
+      musicSource = audioCtx.createBufferSource();
+      musicSource.buffer = audioBuf;
+      musicSource.loop = true;
+      musicSource.connect(dest);
+      stream2.addTrack(dest.stream.getAudioTracks()[0]);
+    } catch(e) { console.warn('Audio error', e); }
+  }
+
+  const outChunks = [];
+  const mime2 = getSupportedMime();
+  const mr2 = new MediaRecorder(stream2, mime2 ? {mimeType: mime2, videoBitsPerSecond: 4000000} : {});
+  mr2.ondataavailable = e => { if(e.data.size>0) outChunks.push(e.data); };
+
+  await new Promise(resolve => {
+    mr2.onstop = resolve;
+    mr2.start();
+    if (musicSource) musicSource.start(0);
+
+    let fi = 0;
+    const totalOut = outputFrames.length;
+    const frameDuration = 1000 / outputFps;
+
+    function renderFrame() {
+      if (fi >= totalOut) {
+        mr2.stop();
+        if (musicSource) try { musicSource.stop(); } catch(e){}
+        return;
+      }
+      ctx.putImageData(outputFrames[fi], 0, 0);
+      if (frameImg) ctx.drawImage(frameImg, 0, 0, W, H);
+      fi++;
+      setProgress(70 + Math.floor((fi/totalOut)*28), 'Renderizando...');
+      setTimeout(renderFrame, frameDuration);
+    }
+    renderFrame();
+  });
+
+  setProgress(100, '¡Video listo!');
+  state.finalBlob = new Blob(outChunks, { type: mime2 || 'video/webm' });
+  URL.revokeObjectURL(srcUrl);
+  setTimeout(showResult, 600);
+}
+
+function applyEffect(frames) {
+  let result;
+  switch(state.speed) {
+    case 'slow':
+      result = frames.flatMap(f => [f, f]); // duplicar = 0.5x velocidad
+      break;
+    case 'fast':
+      result = frames.filter((_,i) => i % 2 === 0); // saltar = 2x velocidad
+      break;
+    default:
+      result = frames;
+  }
+  // Bumerán: agregar el reverso al final (independiente de velocidad)
+  if (state.boomerang) {
+    result = [...result, ...[...result].reverse()];
+  }
+  return result;
+}
+
+function showResult() {
+  const url = URL.createObjectURL(state.finalBlob);
+  const vid = document.getElementById('result-video');
+  vid.src = url;
+  vid.load();
+  goTo('result');
+}
+
+// ══════════════════════════════════════════
+//  COMPARTIR / GUARDAR
+// ══════════════════════════════════════════
+function downloadVideo() {
+  if (!state.finalBlob) return;
+  const url = URL.createObjectURL(state.finalBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  const ext = state.finalBlob.type.includes('mp4') ? 'mp4' : 'webm';
+  a.download = `booth360_${Date.now()}.${ext}`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Video guardado en descargas');
+}
+
+async function shareVideo() {
+  if (!state.finalBlob) return;
+  const ext = state.finalBlob.type.includes('mp4') ? 'mp4' : 'webm';
+  const file = new File([state.finalBlob], `booth360_${Date.now()}.${ext}`, { type: state.finalBlob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Mi video Booth360' });
+    } catch(e) { downloadVideo(); }
+  } else {
+    downloadVideo();
+  }
+}
+
+function whatsappShare() {
+  // En móvil esto abre WhatsApp; primero guarda el video
+  downloadVideo();
+  setTimeout(() => {
+    toast('Video guardado. Ábrelo desde WhatsApp > Adjuntar archivo');
+  }, 1000);
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
